@@ -190,7 +190,7 @@ void CreateYesNoDialogueBoxAndPortrait_DefaultNo(const u8 *text, MonPortraitMsg 
 
 // Number of characters printed per frame. The original game always prints 1.
 #define TEXT_SPEED_ORIGINAL 1
-#define TEXT_SPEED_FAST 3
+#define TEXT_SPEED_FAST 2
 
 #define TEXTBOX_LINE_HEIGHT 11
 #define TEXTBOX_HEIGHT ((TEXTBOX_LINE_HEIGHT * 3) + 1)
