@@ -488,18 +488,6 @@ const u8 gBestResistTypeTable[NUM_TYPES] =
     [TYPE_STEEL] = TYPE_ELECTRIC,
 };
 
-const bool8 gIsTypePhysicalTable[NUM_TYPES] = {
-    [TYPE_NONE] = TRUE,
-    [TYPE_NORMAL] = TRUE,
-    [TYPE_FIGHTING] = TRUE,
-    [TYPE_POISON] = TRUE,
-    [TYPE_GROUND] = TRUE,
-    [TYPE_FLYING] = TRUE,
-    [TYPE_BUG] = TRUE,
-    [TYPE_ROCK] = TRUE,
-    [TYPE_GHOST] = TRUE,
-    [TYPE_STEEL] = TRUE,
-};
 const s32 gUnknown_810AC90[10] = {2, 4, 6, 7, 8, 9, 0xA, 0xD, 0xF, 0x11};
 const s16 gFrenzyPlantIQReq = 333;
 const s16 gHydroCannonIQReq = 333;

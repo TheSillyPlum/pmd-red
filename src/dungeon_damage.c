@@ -9,6 +9,7 @@
 #include "dungeon_message.h"
 #include "string_format.h"
 #include "constants/dungeon_exit.h"
+#include "constants/move_category.h"
 #include "constants/move_id.h"
 #include "constants/monster.h"
 #include "constants/residual_damage.h"
@@ -36,6 +37,7 @@
 #include "dungeon_map_access.h"
 #include "dungeon_data.h"
 #include "move_orb_effects_1.h"
+#include "moves.h"
 #include "pokemon.h"
 #include "position_util.h"
 #include "random.h"
@@ -89,7 +91,7 @@ void HandleDealingDamage_Async(Entity *attacker, Entity *target, struct DamageSt
     if (r9
         && abs(attacker->pos.x - target->pos.x) <= 1 && abs(attacker->pos.y - target->pos.y) <= 1
         && attacker != target
-        && IsTypePhysical(dmgStruct->type)
+        && dmgStruct->category == MOVE_CATEGORY_PHYSICAL
         && GetEntInfo(target)->reflectClassStatus.status == STATUS_VITAL_THROW)
     {
         sub_8042730(target, attacker);
@@ -107,7 +109,8 @@ void HandleDealingDamage_Async(Entity *attacker, Entity *target, struct DamageSt
         && attacker != target
         && abs(attacker->pos.x - target->pos.x) <= 1 && abs(attacker->pos.y - target->pos.y) <= 1)
     {
-        bool32 isPhysical = IsTypePhysical(dmgStruct->type);
+        bool32 isPhysical = (dmgStruct->category == MOVE_CATEGORY_PHYSICAL);
+        bool32 isSpecial = (dmgStruct->category == MOVE_CATEGORY_SPECIAL);
         if (GetEntInfo(target)->reflectClassStatus.status == STATUS_COUNTER && isPhysical) {
             sub_8041B18(target);
             returnDmg += 4;
@@ -116,7 +119,7 @@ void HandleDealingDamage_Async(Entity *attacker, Entity *target, struct DamageSt
             sub_8041B18(target);
             returnDmg += 1;
         }
-        if (GetEntInfo(target)->reflectClassStatus.status == STATUS_MIRROR_COAT && !isPhysical) {
+        if (GetEntInfo(target)->reflectClassStatus.status == STATUS_MIRROR_COAT && isSpecial) {
             sub_8041B90(target);
             returnDmg += 4;
         }
@@ -130,6 +133,7 @@ void HandleDealingDamage_Async(Entity *attacker, Entity *target, struct DamageSt
             TryDisplayDungeonLoggableMessage3_Async(attacker, target, gUnknown_80FCFA4);
             sp.dmg = (dmgStruct->dmg * returnDmg) / 4;
             sp.type = dmgStruct->type;
+            sp.category = dmgStruct->category;
             sp.residualDmgType = RESIDUAL_DAMAGE_COUNTERATTACK;
             sp.typeEffectiveness = 2;
             sp.isCrit = FALSE;
@@ -146,7 +150,7 @@ void HandleDealingDamage_Async(Entity *attacker, Entity *target, struct DamageSt
         && attacker != target
         && abs(attacker->pos.x - target->pos.x) <= 1 && abs(attacker->pos.y - target->pos.y) <= 1)
     {
-        bool32 isPhysical = IsTypePhysical(dmgStruct->type);
+        bool32 isPhysical = (dmgStruct->category == MOVE_CATEGORY_PHYSICAL);
         EntityInfo *attackerInfo = GetEntInfo(attacker);
 
         if (AbilityIsActive(target, ABILITY_ARENA_TRAP)
@@ -1015,14 +1019,13 @@ s32 WeightWeakTypePicker(Entity *user, Entity *target, u8 moveType)
     return weight + 2;
 }
 
-static void ApplyAtkDefStatBoosts(Entity *attacker, Entity *target, u8 moveType, s32 *atkStat, s32 *defStat, s32 rand)
+static void ApplyAtkDefStatBoosts(Entity *attacker, Entity *target, s32 splitIndex, s32 *atkStat, s32 *defStat, s32 rand)
 {
     bool32 isNotEnemy;
     s32 atkMultiplier = 1;
     s32 atkDivisor = 1;
     s32 defMultiplier = 1;
     s32 defDivisor = 1;
-    s32 splitIndex = (!IsTypePhysical(moveType)) ? 1 : 0;
 
     if (AbilityIsActive(attacker, ABILITY_GUTS)) {
         EntityInfo *entInfo = GetEntInfo(attacker);
@@ -1119,8 +1122,10 @@ void CalcDamage(Entity *attacker, Entity *target, u8 moveType, s32 movePower, s3
 {
     EntityInfo *attackerInfo = GetEntInfo(attacker);
     EntityInfo *targetInfo = GetEntInfo(target);
-    s32 splitIndex = (!IsTypePhysical(moveType)) ? 1 : 0;
+    u8 moveCategory = GetMoveCategory(moveId);
+    s32 splitIndex = (moveCategory == MOVE_CATEGORY_SPECIAL) ? 1 : 0; // Physical or Special stats
 
+    dmgStruct->category = moveCategory;
     ResetDamageCalcWorkingValues();
     if (!attackerInfo->isTeamLeader && FixedPointToInt(attackerInfo->belly) == 0) {
         SetDamageOne(dmgStruct, moveType);
@@ -1236,7 +1241,7 @@ void CalcDamage(Entity *attacker, Entity *target, u8 moveType, s32 movePower, s3
 
         attackerInfo->previousVisualFlags &= ~(0x100);
         attackerInfo->visualFlags &= ~(0x100);
-        ApplyAtkDefStatBoosts(attacker, target, moveType, &atkStat, &defStat, rand);
+        ApplyAtkDefStatBoosts(attacker, target, splitIndex, &atkStat, &defStat, rand);
         FP48_16_FromS32(&unkSp1, atkStat - defStat);
         FP48_16_FromS32(&unkSp2, 8);
         F48_16_SDiv(&unkSp1, &unkSp1, &unkSp2);
@@ -1250,7 +1255,7 @@ void CalcDamage(Entity *attacker, Entity *target, u8 moveType, s32 movePower, s3
         else {
             s32 unkAtkStat2 = attackerInfo->atk[splitIndex];
             s32 unkDefStat2 = 1;
-            ApplyAtkDefStatBoosts(attacker, target, moveType, &unkAtkStat2, &unkDefStat2, rand);
+            ApplyAtkDefStatBoosts(attacker, target, splitIndex, &unkAtkStat2, &unkDefStat2, rand);
             FP48_16_FromS32(&unkSp2, unkAtkStat2);
             FP48_16_FromS32(&unkSp3, 3);
             F48_16_SDiv(&unkSp2, &unkSp2, &unkSp3);
@@ -1378,7 +1383,7 @@ void CalcDamage(Entity *attacker, Entity *target, u8 moveType, s32 movePower, s3
     }
 }
 
-void sub_806F2BC(Entity *attacker, Entity *target, u8 moveType, s32 a2, struct DamageStruct *dmgStruct)
+void sub_806F2BC(Entity *attacker, Entity *target, u8 moveType, u8 moveCategory, s32 a2, struct DamageStruct *dmgStruct)
 {
     s48_16 unkSp1;
     s48_16 unkSp2;
@@ -1388,6 +1393,7 @@ void sub_806F2BC(Entity *attacker, Entity *target, u8 moveType, s32 a2, struct D
     if (a2New > 999) a2New = 999;
 
     dmgStruct->type = moveType;
+    dmgStruct->category = moveCategory;
     sub_806E100(&unkSp1, attacker, target, moveType, dmgStruct);
     FP48_16_FromS32(&unkSp2, a2New);
     F48_16_SMul(&unkSp2, &unkSp2, &unkSp1);
@@ -1405,6 +1411,7 @@ void DealDamageToEntity_Async(Entity *entity, s32 dmg, s32 residualDmgType, s32 
     dmgStruct.dmg = dmg;
     dmgStruct.typeEffectiveness = EFFECTIVENESS_NEUTRAL;
     dmgStruct.type = TYPE_NONE;
+    dmgStruct.category = MOVE_CATEGORY_PHYSICAL;
     dmgStruct.residualDmgType = residualDmgType;
     dmgStruct.isCrit = FALSE;
     dmgStruct.unkE = 0;
@@ -1412,7 +1419,7 @@ void DealDamageToEntity_Async(Entity *entity, s32 dmg, s32 residualDmgType, s32 
     HandleDealingDamage_Async(&spEntity, entity, &dmgStruct, FALSE, FALSE, dungeonExitReason, FALSE, 0);
 }
 
-void sub_806F370_Async(Entity *pokemon, Entity *target, s32 dmg, s32 giveExp, bool8 *tookNoDamage, u8 moveType, s16 dungeonExitReason_, s32 residualDmgType, s32 arg_10, s32 arg_14)
+void sub_806F370_Async(Entity *pokemon, Entity *target, s32 dmg, s32 giveExp, bool8 *tookNoDamage, u8 moveType, u8 moveCategory, s16 dungeonExitReason_, s32 residualDmgType, s32 arg_10, s32 arg_14)
 {
     s32 i;
     struct DamageStruct dmgStruct;
@@ -1422,6 +1429,7 @@ void sub_806F370_Async(Entity *pokemon, Entity *target, s32 dmg, s32 giveExp, bo
     dmgStruct.typeEffectiveness = EFFECTIVENESS_NEUTRAL;
     dmgStruct.residualDmgType = residualDmgType;
     dmgStruct.type = moveType;
+    dmgStruct.category = moveCategory;
     dmgStruct.isCrit = FALSE;
     dmgStruct.unkE = 0;
 

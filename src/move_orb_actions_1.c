@@ -200,7 +200,7 @@ bool8 SuperFangMoveAction(Entity *pokemon, Entity *target, Move *move, s32 itemI
   newHP = GetEntInfo(target)->HP / 2;
   local_24 = FALSE;
   if (newHP != 0) {
-    sub_806F370_Async(pokemon,target,newHP,1,&local_24,GetMoveType(move),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
+    sub_806F370_Async(pokemon,target,newHP,1,&local_24,GetMoveType(move),GetMoveCategory(move->id),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
     local_24 = local_24 == 0;
   }
   else
@@ -523,7 +523,7 @@ bool8 ReturnMoveAction(Entity * pokemon,Entity * target,Move * move,s32 itemId)
         }
     }
 
-    sub_806F370_Async(pokemon,target,dmg,1,&local_24,GetMoveType(move),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
+    sub_806F370_Async(pokemon,target,dmg,1,&local_24,GetMoveType(move),GetMoveCategory(move->id),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
     local_24 = (local_24 == 0);
     return local_24;
 }
@@ -665,7 +665,7 @@ bool8 Bide2MoveAction(Entity *pokemon, Entity *target, Move *move, s32 itemId)
   if (999 < iVar2) {
     iVar2 = 999;
   }
-  sub_806F370_Async(pokemon,target,iVar2,1,&local_18, GetMoveType(move),DUNGEON_EXIT_DEFEATED_PENT_UP_ENERGY,RESIDUAL_DAMAGE_REGULAR,1,0);
+  sub_806F370_Async(pokemon,target,iVar2,1,&local_18, GetMoveType(move),GetMoveCategory(move->id),DUNGEON_EXIT_DEFEATED_PENT_UP_ENERGY,RESIDUAL_DAMAGE_REGULAR,1,0);
 
   local_18 = local_18 == 0;
   return local_18;
@@ -731,7 +731,7 @@ bool8 EndeavorMoveAction(Entity *pokemon, Entity *target, Move *move, s32 itemId
   if (diffHP < 0) {
     diffHP = 0;
   }
-  sub_806F370_Async(pokemon,target,diffHP,0,&local_24,GetMoveType(move),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
+  sub_806F370_Async(pokemon,target,diffHP,0,&local_24,GetMoveType(move),GetMoveCategory(move->id),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
 
   local_24 = local_24 == 0;
   return local_24;

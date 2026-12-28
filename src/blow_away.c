@@ -3,6 +3,7 @@
 #include "blow_away.h"
 #include "constants/ability.h"
 #include "constants/dungeon_exit.h"
+#include "constants/move_category.h"
 #include "constants/residual_damage.h"
 #include "constants/weather.h"
 #include "dungeon_vram.h"
@@ -104,7 +105,7 @@ void BlowAwayTarget(Entity *pokemon, Entity *target, u32 direction)
 
     if (!flag) {
         sub_807D068(target,&target->pos);
-        sub_806F370_Async(pokemon,target,gBlowAwayDmgValue,0,0,0,DUNGEON_EXIT_FAINTED_FROM_BEING_KNOCKED,RESIDUAL_DAMAGE_REGULAR,0,0);
+        sub_806F370_Async(pokemon,target,gBlowAwayDmgValue,0,0,0,MOVE_CATEGORY_PHYSICAL,DUNGEON_EXIT_FAINTED_FROM_BEING_KNOCKED,RESIDUAL_DAMAGE_REGULAR,0,0);
     }
     if (IsFloorOver()) {
         return;
@@ -115,7 +116,7 @@ void BlowAwayTarget(Entity *pokemon, Entity *target, u32 direction)
         InitPokemonMove(&move, MOVE_REGULAR_ATTACK);
         if (!sub_80571F0(entity,&move)) {
             TrySendImmobilizeSleepEndMsg(pokemon,entity);
-            sub_806F370_Async(pokemon,entity,gBlowAwayDmgValue,0,0,0,DUNGEON_EXIT_FELLED_BY_POKEMON_FLYING,RESIDUAL_DAMAGE_REGULAR,0,0);
+            sub_806F370_Async(pokemon,entity,gBlowAwayDmgValue,0,0,0,MOVE_CATEGORY_PHYSICAL,DUNGEON_EXIT_FELLED_BY_POKEMON_FLYING,RESIDUAL_DAMAGE_REGULAR,0,0);
         }
     }
     if (IsFloorOver())

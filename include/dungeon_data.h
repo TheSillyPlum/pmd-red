@@ -49,7 +49,6 @@ extern const s16 gDefScarfBoost;
 extern const s16 gZincBandBoost;
 extern const s16 gMunchBeltBoost;
 extern const u8 gBestResistTypeTable[NUM_TYPES];
-extern const bool8 gIsTypePhysicalTable[NUM_TYPES];
 extern const s32 gUnknown_810AC90[10];
 extern const s16 gFrenzyPlantIQReq;
 extern const s16 gHydroCannonIQReq;

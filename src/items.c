@@ -745,7 +745,8 @@ u32 sub_80913E0(Item* slot, u32 windowId, STATUSTEXTS(statuses))
         PrintFormattedStringOnWindow(64, 84, typestring, windowId, 0);
         result = GetMoveBasePP(buffer8);
         gFormatArgs[0] = result;
-        PrintFormattedStringOnWindow(128, 84, gText_PP_Value0, windowId, 0);
+        PrintFormattedStringOnWindow(112, 84, gText_PP_Value0, windowId, 0);
+        PrintFormattedStringOnWindow(156, 84, gMoveCategoryStrings[GetMoveCategory(move)], windowId, 0);
     }
 
     sub_80073E0(windowId);

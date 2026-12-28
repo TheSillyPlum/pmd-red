@@ -3,6 +3,7 @@
 
 #include "structs/str_status_text.h"
 #include "rescue_team_info.h"
+#include "constants/move_category.h"
 #include "constants/type.h"
 #include "constants/ability.h"
 #include "constants/dungeon.h"
@@ -25,6 +26,7 @@ struct unkStruct_8113080
 };
 
 extern const char * const gUnformattedTypeStrings[NUM_TYPES];
+extern const u8 *const gMoveCategoryStrings[NUM_MOVE_CATEGORIES];
 extern const char * const gFormattedTypeStrings[NUM_TYPES];
 extern const u8 *const gUnknown_810AF50[20];
 extern const u8 *const gAdventureLogText[32];

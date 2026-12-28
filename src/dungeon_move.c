@@ -1398,7 +1398,7 @@ s32 sub_8055864_Async(Entity *attacker, Entity *target, Move *move, s32 param_4,
     struct DamageStruct dmgStruct;
     s32 moveType = GetMoveTypeForMonster(attacker, move);
 
-    sub_806F2BC(attacker, target, moveType, param_4, &dmgStruct);
+    sub_806F2BC(attacker, target, moveType, GetMoveCategory(move->id), param_4, &dmgStruct);
     HandleDealingDamage_Async(attacker, target, &dmgStruct, FALSE, TRUE, GetDungeonExitReasonFromMoveOrItem(move, itemId), TRUE, 0);
     if (dmgStruct.tookNoDamage) {
         return 0;

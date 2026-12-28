@@ -9,6 +9,7 @@
 #include "constants/dungeon_exit.h"
 #include "constants/residual_damage.h"
 #include "constants/iq_skill.h"
+#include "constants/move_category.h"
 #include "constants/status.h"
 #include "constants/type.h"
 #include "dungeon_action.h"
@@ -129,7 +130,7 @@ void sub_80479B8(bool8 param_1, bool8 param_2, u8 param_3, Entity *pokemon, Enti
         TryDisplayDungeonLoggableMessage3_Async(pokemon,target,gItemStickyDoesntWorkText);
         if (param_1) {
             u8 uStack_24;
-            sub_806F370_Async(pokemon,target,gUnknown_80F4FAE,1,&uStack_24,0,DUNGEON_EXIT_FELLED_BY_THROWN_ITEM,RESIDUAL_DAMAGE_REGULAR,0,0);
+            sub_806F370_Async(pokemon,target,gUnknown_80F4FAE,1,&uStack_24,0,MOVE_CATEGORY_PHYSICAL,DUNGEON_EXIT_FELLED_BY_THROWN_ITEM,RESIDUAL_DAMAGE_REGULAR,0,0);
             EnemyEvolution(pokemon);
             return;
         }
@@ -145,7 +146,7 @@ void sub_80479B8(bool8 param_1, bool8 param_2, u8 param_3, Entity *pokemon, Enti
     if (GetItemCategory(item->id) == CATEGORY_TMS_HMS || GetItemCategory(item->id) == CATEGORY_LINK_BOX) {
         if (param_1) {
             u8 uStack_23;
-            sub_806F370_Async(pokemon,target,gUnknown_80F4FAC,1,&uStack_23,0,DUNGEON_EXIT_FELLED_BY_THROWN_ITEM,RESIDUAL_DAMAGE_REGULAR,0,0);
+            sub_806F370_Async(pokemon,target,gUnknown_80F4FAC,1,&uStack_23,0,MOVE_CATEGORY_PHYSICAL,DUNGEON_EXIT_FELLED_BY_THROWN_ITEM,RESIDUAL_DAMAGE_REGULAR,0,0);
         }
         else {
             TryDisplayDungeonLoggableMessage3_Async(pokemon,target,gUnknown_80FE458);
@@ -349,7 +350,7 @@ void sub_80479B8(bool8 param_1, bool8 param_2, u8 param_3, Entity *pokemon, Enti
             default:
                 if (param_1) {
                     u8 auStack_22;
-                    sub_806F370_Async(pokemon,target,gUnknown_80F4FAC,1,&auStack_22,0,DUNGEON_EXIT_FELLED_BY_THROWN_ITEM,RESIDUAL_DAMAGE_REGULAR,0,0);
+                    sub_806F370_Async(pokemon,target,gUnknown_80F4FAC,1,&auStack_22,0,MOVE_CATEGORY_PHYSICAL,DUNGEON_EXIT_FELLED_BY_THROWN_ITEM,RESIDUAL_DAMAGE_REGULAR,0,0);
                 }
                 else {
                     TryDisplayDungeonLoggableMessage3_Async(pokemon,target,gUnknown_80FE458);
@@ -379,7 +380,7 @@ static void sub_80482FC(Entity *pokemon, Entity *target, u32 pp, u8 param_4)
 
 static void sub_8048340(Entity *pokemon, Entity *target, u32 r2)
 {
-    sub_806F370_Async(pokemon, target, r2, 1, 0, 0, DUNGEON_EXIT_FELLED_BY_THROWN_ROCK, RESIDUAL_DAMAGE_REGULAR, 0, 0);
+    sub_806F370_Async(pokemon, target, r2, 1, 0, 0, MOVE_CATEGORY_PHYSICAL, DUNGEON_EXIT_FELLED_BY_THROWN_ROCK, RESIDUAL_DAMAGE_REGULAR, 0, 0);
 }
 
 static void HealSeedItemAction(Entity *pokemon, Entity *target, u8 r2)
@@ -583,7 +584,7 @@ static void BlastSeedItemAction(Entity *pokemon, Entity * target, u8 param_3)
     if (entityInfo_1->frozenClassStatus.status == STATUS_FROZEN) {
       EndFrozenClassStatus(pokemon, target);
     }
-    sub_806F370_Async(pokemon, target, dmg, 1, auStack28, 0, DUNGEON_EXIT_DEFEATED_BLAST_SEED, RESIDUAL_DAMAGE_REGULAR, 0, 0);
+    sub_806F370_Async(pokemon, target, dmg, 1, auStack28, 0, MOVE_CATEGORY_PHYSICAL, DUNGEON_EXIT_DEFEATED_BLAST_SEED, RESIDUAL_DAMAGE_REGULAR, 0, 0);
   }
   else
   {
@@ -606,7 +607,7 @@ static void BlastSeedItemAction(Entity *pokemon, Entity * target, u8 param_3)
       if (entityInfo->frozenClassStatus.status == STATUS_FROZEN) {
         EndFrozenClassStatus(pokemon, entity);
       }
-      sub_806F370_Async(pokemon, entity, dmg, 1, auStack28, 0, DUNGEON_EXIT_DEFEATED_BLAST_SEED, RESIDUAL_DAMAGE_REGULAR, 0, 0);
+      sub_806F370_Async(pokemon, entity, dmg, 1, auStack28, 0, MOVE_CATEGORY_PHYSICAL, DUNGEON_EXIT_DEFEATED_BLAST_SEED, RESIDUAL_DAMAGE_REGULAR, 0, 0);
     }
   }
 }
@@ -911,7 +912,7 @@ static void KeyItemAction(Entity *pokemon, Entity *target, u8 r2)
 {
     u8 temp;
     if(r2 != 0)
-        sub_806F370_Async(pokemon, target, gUnknown_80F4FAC, 1, &temp, 0, DUNGEON_EXIT_FELLED_BY_THROWN_ITEM, RESIDUAL_DAMAGE_REGULAR, 0, 0);
+        sub_806F370_Async(pokemon, target, gUnknown_80F4FAC, 1, &temp, 0, MOVE_CATEGORY_PHYSICAL, DUNGEON_EXIT_FELLED_BY_THROWN_ITEM, RESIDUAL_DAMAGE_REGULAR, 0, 0);
     else
         sub_8051E7C(pokemon);
 }

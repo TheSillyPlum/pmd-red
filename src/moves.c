@@ -151,6 +151,11 @@ u8 GetMoveType(Move *move)
     return sMovesData[move->id].type;
 }
 
+u8 GetMoveCategory(u16 moveID)
+{
+    return sMovesData[moveID].category;
+}
+
 static const u8 gDummyMoves[] = {0};
 
 const u8 *GetLevelUpMoves(s16 species)
@@ -1369,6 +1374,7 @@ static void unk_MovePrintData(Move *move, s32 y)
     type = GetMoveType(move);
     text = GetUnformattedTypeString(type);
     PrintFormattedStringOnWindow(64, 86, text, y, 0);
+    PrintFormattedStringOnWindow(128, 86, gMoveCategoryStrings[GetMoveCategory(move->id)], y, 0);
     power = GetMoveBasePower(move);
     gFormatArgs[0] = power;
 }

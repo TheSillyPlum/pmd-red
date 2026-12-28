@@ -15,11 +15,6 @@ const char * GetFormattedTypeString(u8 type)
     return gFormattedTypeStrings[type];
 }
 
-u8 IsTypePhysical(u8 index)
-{
-    return gIsTypePhysicalTable[index];
-}
-
 u8 GetBestResistingType(u8 index)
 {
     return gBestResistTypeTable[index];
