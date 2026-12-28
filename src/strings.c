@@ -7,6 +7,7 @@
 #include "constants/dungeon.h"
 #include "constants/ability.h"
 #include "constants/type.h"
+#include "constants/move_category.h"
 #include "constants/move_range.h"
 #include "structs/str_status_text.h"
 
@@ -31,6 +32,13 @@ const char * const gUnformattedTypeStrings[NUM_TYPES] =
     [TYPE_DRAGON] = _("Dragon"),
     [TYPE_DARK] = _("Dark"),
     [TYPE_STEEL] = _("Steel"),
+};
+
+const u8 *const gMoveCategoryStrings[NUM_MOVE_CATEGORIES] =
+{
+    [MOVE_CATEGORY_PHYSICAL] = _("Physical"),
+    [MOVE_CATEGORY_SPECIAL] = _("Special"),
+    [MOVE_CATEGORY_STATUS] = _("Status"),
 };
 
 const char * const gFormattedTypeStrings[NUM_TYPES] =
@@ -669,8 +677,8 @@ const StatusText gStatusDescriptions[99] = {
     [93] = { _("{color CYAN}Link{reset}  "), _("Two or more moves can be linked together\nto use them in succession in one turn.\nAlthough linked moves can be powerful,\nthey also make the Pokémon hungry faster.\nThe link is broken if the {color YELLOW}PP{reset} of a linked\nmove is used up.")},
     [94] = { _("{color CYAN}Weakened{reset}  "), _("Because of moves, special abilities, etc.,\nthe Pokémon is weakened in terms of such\nstats as {color YELLOW}Attack{reset}, {color YELLOW}Defense{reset}, {color YELLOW}Special Attack{reset},\nand {color YELLOW}Special Defense{reset}. It is possible to heal\nthis condition with a Wonder Tile, etc.\nMoving to the next floor will also heal it.")},
     [95] = { _("{color CYAN}Stair Spotter{reset}  "), _("The Pokémon gains the ability to pinpoint\nthe location of the stairs on the map.\nThis effect wears off upon moving to the\nnext floor.")},
-    [96] = { _("{color CYAN}Special Attack Moves{reset}  "), _("Special Attack moves are those based on\nthe stats {color YELLOW}Special Attack{reset} and\n{color YELLOW}Special Defense{reset}.\nSpecial Attack moves are of the types\nFire, Water, Grass, Electric, Ice, Psychic,\nDragon, and Dark.")},
-    [97] = { _("{color CYAN}Physical Attack Moves{reset}  "), _("Physical Attack moves are those based on\nthe stats {color YELLOW}Attack{reset} and {color YELLOW}Defense{reset}.\nPhysical Attack moves are of the types\nNormal, Fighting, Poison, Ground, Flying,\nBug, Rock, Ghost, and Steel.")},
+    [96] = { _("{color CYAN}Special Attack Moves{reset}  "), _("Special Attack moves are those based on\nthe stats {color YELLOW}Special Attack{reset} and\n{color YELLOW}Special Defense{reset}.\nMoves of any type can be Special.\nCheck a move's description to see which\nkind it is.")},
+    [97] = { _("{color CYAN}Physical Attack Moves{reset}  "), _("Physical Attack moves are those based on\nthe stats {color YELLOW}Attack{reset} and {color YELLOW}Defense{reset}.\nMoves of any type can be Physical.\nCheck a move's description to see which\nkind it is.")},
     [98] = { NULL, NULL}
 };
 

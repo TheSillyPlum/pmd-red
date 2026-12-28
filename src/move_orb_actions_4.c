@@ -12,6 +12,7 @@
 #include "dungeon_random.h"
 #include "constants/ability.h"
 #include "constants/dungeon_exit.h"
+#include "constants/move_category.h"
 #include "constants/move_id.h"
 #include "constants/residual_damage.h"
 #include "constants/status.h"
@@ -187,7 +188,7 @@ bool8 FrustrationMoveAction(Entity * pokemon, Entity * target, Move *move, s32 i
         }
     }
 
-    sub_806F370_Async(pokemon,target,dmg,1,&local_24,GetMoveType(move),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
+    sub_806F370_Async(pokemon,target,dmg,1,&local_24,GetMoveType(move),GetMoveCategory(move->id),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
     local_24 = (local_24 == 0);
     return local_24;
 }
@@ -298,7 +299,7 @@ bool8 DragonRageMoveAction(Entity * pokemon, Entity * target, Move *move, s32 it
     u8 local_20;
 
     local_20 = 0;
-    sub_806F370_Async(pokemon,target,gDragonRageDmgValue,1,&local_20,GetMoveType(move),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
+    sub_806F370_Async(pokemon,target,gDragonRageDmgValue,1,&local_20,GetMoveType(move),GetMoveCategory(move->id),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
     local_20 = (local_20 == 0);
     return local_20;
 }
@@ -358,7 +359,7 @@ bool8 StruggleMoveAction(Entity * pokemon, Entity * target, Move * move, s32 ite
             if (newHP < 1) {
                 newHP = 1;
             }
-            sub_806F370_Async(pokemon, pokemon, newHP, 0, 0, 0, GetDungeonExitReasonFromMoveOrItem(move, itemId), RESIDUAL_DAMAGE_REGULAR, 1, 0);
+            sub_806F370_Async(pokemon, pokemon, newHP, 0, 0, 0, MOVE_CATEGORY_PHYSICAL, GetDungeonExitReasonFromMoveOrItem(move, itemId), RESIDUAL_DAMAGE_REGULAR, 1, 0);
         }
     }
     return flag;
@@ -521,12 +522,12 @@ bool8 TwoEdgeMoveAction(Entity * pokemon, Entity * target, Move *move, s32 itemI
     if (targetHP < 0) {
         targetHP = 0;
     }
-    sub_806F370_Async(pokemon,target,targetHP,0,&local_28,0,GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,0,0);
+    sub_806F370_Async(pokemon,target,targetHP,0,&local_28,0,MOVE_CATEGORY_PHYSICAL,GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,0,0);
     pokeHP = entityInfo->HP / 2;
     if (pokeHP < 0) {
         pokeHP = 0;
     }
-    sub_806F370_Async(pokemon,pokemon,pokeHP,0,&local_27,0,GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,0,0);
+    sub_806F370_Async(pokemon,pokemon,pokeHP,0,&local_27,0,MOVE_CATEGORY_PHYSICAL,GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,0,0);
 
     local_28 = (local_28 == 0);
     local_27 = (local_27 == 0);
@@ -748,7 +749,7 @@ bool8 OneShotOrbAction(Entity * pokemon, Entity * target, Move *move, s32 itemId
     u8 local_20;
 
     local_20 = 0;
-    sub_806F370_Async(pokemon,target,9999,1,&local_20,GetMoveType(move),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
+    sub_806F370_Async(pokemon,target,9999,1,&local_20,GetMoveType(move),GetMoveCategory(move->id),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
     local_20 = (local_20 == 0);
     return local_20;
 }
@@ -786,7 +787,7 @@ bool8 sub_805C208(Entity *pokemon, Entity *target, Move *move, u32 itemId)
 
     local_24 = 0;
     targetSize = GetSize(GetEntInfo(target)->apparentID);
-    sub_806F370_Async(pokemon,target,targetSize,1,&local_24,GetMoveType(move),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
+    sub_806F370_Async(pokemon,target,targetSize,1,&local_24,GetMoveType(move),GetMoveCategory(move->id),GetDungeonExitReasonFromMoveOrItem(move,itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
 
     local_24 = local_24 == 0;
     return local_24;

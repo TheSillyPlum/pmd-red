@@ -3,6 +3,7 @@
 #include "dungeon_move_util.h"
 #include "constants/ability.h"
 #include "constants/iq_skill.h"
+#include "constants/move_category.h"
 #include "constants/status.h"
 #include "constants/weather.h"
 #include "code_8040094_1.h"
@@ -794,7 +795,7 @@ bool8 AccuracyCalc(Entity *attacker, Entity *target, Move *move, s32 accuracyTyp
         statStageEvasion += 2;
     }
     if (AbilityIsActive(attacker, ABILITY_HUSTLE)) {
-        bool32 specialMove = (IsTypePhysical(GetMoveType(move)) == FALSE);
+        bool32 specialMove = (GetMoveCategory(move->id) == MOVE_CATEGORY_SPECIAL);
         if (!specialMove) {
             statStageEvasion += 2;
         }

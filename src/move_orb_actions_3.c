@@ -7,6 +7,7 @@
 #include "dungeon_random.h"
 #include "constants/ability.h"
 #include "constants/dungeon_exit.h"
+#include "constants/move_category.h"
 #include "constants/move_id.h"
 #include "constants/residual_damage.h"
 #include "constants/status.h"
@@ -90,7 +91,7 @@ bool8 JumpKickMoveAction(Entity * pokemon,Entity * target,Move * move,s32 itemId
     if (dmgStruct.dmg == 0) {
       dmgStruct.dmg = 1;
     }
-    sub_806F370_Async(pokemon,pokemon,dmgStruct.dmg,0,&auStack_20,0,DUNGEON_EXIT_MISSED_JUMP_KICK,RESIDUAL_DAMAGE_MOVE_FAIL,1,0);
+    sub_806F370_Async(pokemon,pokemon,dmgStruct.dmg,0,&auStack_20,0,MOVE_CATEGORY_PHYSICAL,DUNGEON_EXIT_MISSED_JUMP_KICK,RESIDUAL_DAMAGE_MOVE_FAIL,1,0);
   }
   return flag;
 }
@@ -140,7 +141,7 @@ bool8 HiJumpKickMoveAction(Entity * pokemon,Entity * target,Move * move,s32 item
     if (dmgStruct.dmg == 0) {
       dmgStruct.dmg = 1;
     }
-    sub_806F370_Async(pokemon,pokemon,dmgStruct.dmg,0,&auStack_20,0,DUNGEON_EXIT_MISSED_HI_JUMP_KICK,RESIDUAL_DAMAGE_MOVE_FAIL,1,0);
+    sub_806F370_Async(pokemon,pokemon,dmgStruct.dmg,0,&auStack_20,0,MOVE_CATEGORY_PHYSICAL,DUNGEON_EXIT_MISSED_HI_JUMP_KICK,RESIDUAL_DAMAGE_MOVE_FAIL,1,0);
   }
   return flag;
 }
@@ -612,10 +613,10 @@ _0805A8C2:
     if (GetEntityType(entity) == ENTITY_MONSTER) {
       InitPokemonMove(&stackMove,MOVE_REGULAR_ATTACK);
       if (sub_80571F0(entity,&stackMove) == 0) {
-        sub_806F370_Async(pokemon,entity,gSplashDmgValue,0,0,TYPE_NONE,GetDungeonExitReasonFromMoveOrItem(move, itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
+        sub_806F370_Async(pokemon,entity,gSplashDmgValue,0,0,TYPE_NONE,MOVE_CATEGORY_PHYSICAL,GetDungeonExitReasonFromMoveOrItem(move, itemId),RESIDUAL_DAMAGE_REGULAR,1,0);
       }
       if ((IsFloorOver() == 0) && (EntityIsValid(pokemon))) {
-        sub_806F370_Async(pokemon,pokemon,gSplashDmgValue,0,0,0,DUNGEON_EXIT_FAINTED_FROM_DAMAGE_BOUNCING,RESIDUAL_DAMAGE_REGULAR,0,0);
+        sub_806F370_Async(pokemon,pokemon,gSplashDmgValue,0,0,0,MOVE_CATEGORY_PHYSICAL,DUNGEON_EXIT_FAINTED_FROM_DAMAGE_BOUNCING,RESIDUAL_DAMAGE_REGULAR,0,0);
         if ((IsFloorOver() == 0) && (EntityIsValid(pokemon))) goto _0805A9FE;
       }
     }

@@ -2,6 +2,7 @@
 #include "globaldata.h"
 #include "explosion.h"
 #include "constants/ability.h"
+#include "constants/move_category.h"
 #include "constants/residual_damage.h"
 #include "constants/weather.h"
 #include "dungeon_vram.h"
@@ -198,7 +199,7 @@ static void sub_807E1A0(Entity *pokemon,Entity *target,u8 moveType,s32 dungeonEx
            newHP /= 2;
         }
       }
-      sub_806F370_Async(pokemon,target,newHP,0,&flag,moveType,dungeonExitReason,RESIDUAL_DAMAGE_REGULAR,0,0);
+      sub_806F370_Async(pokemon,target,newHP,0,&flag,moveType,MOVE_CATEGORY_PHYSICAL,dungeonExitReason,RESIDUAL_DAMAGE_REGULAR,0,0);
     }
   }
 }

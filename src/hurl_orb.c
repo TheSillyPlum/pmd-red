@@ -8,6 +8,7 @@
 #include "constants/ability.h"
 #include "constants/dungeon_exit.h"
 #include "constants/monster.h"
+#include "constants/move_category.h"
 #include "constants/residual_damage.h"
 #include "constants/type.h"
 #include "constants/weather.h"
@@ -215,14 +216,14 @@ void HandleHurlOrb(Entity *target, Entity *attacker)
 
             InitPokemonMove(&move, MOVE_REGULAR_ATTACK);
             if (!sub_80571F0(tileEntity, &move)) {
-                sub_806F370_Async(target, tileEntity, gHurlOrbDmgValue, FALSE, NULL, TYPE_NONE, DUNGEON_EXIT_FELLED_BY_POKEMON_FLYING, RESIDUAL_DAMAGE_REGULAR, 0, 0);
+                sub_806F370_Async(target, tileEntity, gHurlOrbDmgValue, FALSE, NULL, TYPE_NONE, MOVE_CATEGORY_PHYSICAL, DUNGEON_EXIT_FELLED_BY_POKEMON_FLYING, RESIDUAL_DAMAGE_REGULAR, 0, 0);
             }
             if (EntityIsValid(tileEntity)) {
                 sub_806CE68(tileEntity, GetEntInfo(tileEntity)->action.direction);
             }
         }
 
-        sub_806F370_Async(target, attacker, gHurlOrbDmgValue, FALSE, NULL, TYPE_NONE, DUNGEON_EXIT_FAINTED_FROM_BEING_KNOCKED, RESIDUAL_DAMAGE_REGULAR, 0, 0);
+        sub_806F370_Async(target, attacker, gHurlOrbDmgValue, FALSE, NULL, TYPE_NONE, MOVE_CATEGORY_PHYSICAL, DUNGEON_EXIT_FAINTED_FROM_BEING_KNOCKED, RESIDUAL_DAMAGE_REGULAR, 0, 0);
         if (EntityIsValid(attacker)) {
             sub_806CE68(attacker, GetEntInfo(attacker)->action.direction);
         }
