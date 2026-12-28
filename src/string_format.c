@@ -188,6 +188,10 @@ void CreateYesNoDialogueBoxAndPortrait_DefaultNo(const u8 *text, MonPortraitMsg 
     CreateMenuDialogueBoxAndPortrait(text, NULL, -1, sYesNoMenuItems_DefaultNo, NULL, 3, 0, monPortraitPtr, flags | 0x300);
 }
 
+// Number of characters printed per frame. The original game always prints 1.
+#define TEXT_SPEED_ORIGINAL 1
+#define TEXT_SPEED_FAST 2
+
 #define TEXTBOX_LINE_HEIGHT 11
 #define TEXTBOX_HEIGHT ((TEXTBOX_LINE_HEIGHT * 3) + 1)
 #define TEXTBOX_OUT_OF_SPACE(y)(y > TEXTBOX_HEIGHT)
@@ -262,7 +266,12 @@ void CreateMenuDialogueBoxAndPortrait(const u8 *text, void *a1, u32 r9, const Me
     if (flags & 0x400) {
         SetWindowBGColor();
     }
-    sTextPrintSpeed = 1;
+    if (flags & (STR_FORMAT_FLAG_TIMED_AUTO_MSG_CLOSE | STR_FORMAT_FLAG_ORIGINAL_TEXT_SPEED)) {
+        sTextPrintSpeed = TEXT_SPEED_ORIGINAL;
+    }
+    else {
+        sTextPrintSpeed = TEXT_SPEED_FAST;
+    }
     sFramesBetweenCharPrints = 1;
     UnpressButtons();
     sArrowFrames = 0;
