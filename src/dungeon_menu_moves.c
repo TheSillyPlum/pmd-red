@@ -44,6 +44,7 @@ static bool8 sub_8064358(Move *moves, s32 id);
 
 EWRAM_DATA static WindowTemplates sMovesMenuWindows = {0};
 EWRAM_DATA static s32 sChosenMoveSlotId = 0;
+EWRAM_DATA static s32 sLastShortcutMoveSlotId = 0;
 
 // Needed to match some functions.
 static inline u32 CheckPressed(u32 button)
@@ -394,6 +395,128 @@ bool8 ShowDungeonMovesMenu(Entity * entity, bool8 addLinkOptions, bool8 addUseMo
     }
 
     return ret;
+}
+
+// Shows the leader's moves for as long as L is held. The D-pad picks a move and A confirms it.
+// Returns the id of the chosen move, or -1 if none was chosen. When B or R closes the window, their
+// press is left in gRealInputs, so that the caller can still handle L+B and L+R.
+s32 ShowMoveShortcutMenu(Entity *leader, bool8 startOnLastPick)
+{
+    s32 i;
+    s32 movesCount = 0;
+    s32 startId = -1;
+    s32 chosenId = -1;
+    bool8 waitForDpadRelease = FALSE;
+    Move *moves = GetEntInfo(leader)->moves.moves;
+    WindowHeader header;
+    WindowTemplates windows = {
+        .id = {
+            [0] = {
+                .type = WINDOW_TYPE_WITH_HEADER,
+                .pos = { 2, 2 },
+                .width = 18,
+                .height = 16,
+                .totalHeight = 16,
+                .unk12 = 0,
+                .header = &header,
+            },
+            [1] = WIN_TEMPLATE_DUMMY,
+            [2] = WIN_TEMPLATE_DUMMY,
+            [3] = WIN_TEMPLATE_DUMMY,
+        }
+    };
+
+    for (i = 0; i < MAX_MON_MOVES; i++) {
+        if (MoveFlagExists(&moves[i])) {
+            movesCount++;
+            if (startId < 0 && MoveFlagSet(&moves[i])) {
+                startId = i;
+            }
+        }
+    }
+    if (movesCount == 0)
+        return -1;
+
+    if (startOnLastPick) {
+        startId = sLastShortcutMoveSlotId;
+    }
+    // The cursor can only be on the first move of a link.
+    if (startId < 0 || !MoveFlagExists(&moves[startId]) || MoveFlagLinkChain(&moves[startId])) {
+        startId = 0;
+    }
+
+    header.count = 1;
+    header.currId = 0;
+    header.width = 13;
+    header.f3 = 0;
+    gDungeonMenu.menuIndex = startId;
+    gDungeonMenu.currPageEntries = movesCount;
+    gDungeonMenu.entriesPerPage = MAX_MON_MOVES;
+    gDungeonMenu.currPage = 0;
+    gDungeonMenu.pagesCount = 0;
+    gDungeonMenu.unk4 = 0;
+    gDungeonMenu.firstEntryY = 16;
+    gDungeonMenu.leftRightArrowsPos.x = 0;
+    gDungeonMenu.leftRightArrowsPos.y = 0;
+    gDungeonMenu.unk14.x = 0;
+    gDungeonMenu.windowId = 0;
+    ResetTouchScreenMenuInput(&gDungeonMenu.touchScreen);
+    windows.id[0].height = windows.id[0].totalHeight = CalcEntriesTotalHeight(MAX_MON_MOVES, DEFAULT_MENU_ENTRY_HEIGHT) + 2;
+    DungeonShowWindows(&windows, TRUE);
+    sub_80137B0(&gDungeonMenu, 0);
+    PrintMoveNamesOnWindow(MAX_MON_MOVES, leader, moves, 0, TRUE, 0);
+
+    while (TRUE) {
+        s32 newId = gDungeonMenu.menuIndex;
+
+        AddMenuCursorSprite(&gDungeonMenu);
+        DungeonRunFrameActions(0x1E);
+        if (!(gRealInputs.held & L_BUTTON)) {
+            waitForDpadRelease = TRUE;
+            break;
+        }
+        if (gRealInputs.pressed & (B_BUTTON | R_BUTTON))
+            break;
+
+        if (gRealInputs.pressed & A_BUTTON) {
+            bool8 noPPLeft = TRUE;
+
+            for (i = 0; i < MAX_MON_MOVES; i++) {
+                if (MoveFlagExists(&moves[i]) && moves[i].PP != 0) {
+                    noPPLeft = FALSE;
+                    break;
+                }
+            }
+            // With no PP left at all, the caller makes the leader use Struggle.
+            if (noPPLeft || CanAIUseMove(leader, gDungeonMenu.menuIndex, TRUE)) {
+                PlayDungeonConfirmationSE();
+                chosenId = gDungeonMenu.menuIndex;
+                sLastShortcutMoveSlotId = chosenId;
+                break;
+            }
+            PlayDungeonCancelSE();
+        }
+        else if (gRealInputs.repeated & DPAD_DOWN) {
+            newId = unk_FindMoveEnabledForAIAfter4(moves, newId);
+        }
+        else if (gRealInputs.repeated & DPAD_UP) {
+            newId = sub_8092DB8(moves, newId);
+        }
+
+        if (newId != gDungeonMenu.menuIndex) {
+            sub_8013780(&gDungeonMenu, newId);
+            PlayDungeonCursorSE(0);
+        }
+    }
+
+    sub_803EAF0(0, NULL);
+    // Otherwise the leader would take a step right after the window closes.
+    if (waitForDpadRelease) {
+        do {
+            DungeonRunFrameActions(0x1E);
+        } while (gRealInputs.held & DPAD_ANY);
+    }
+    return chosenId;
 }
 
 static void ShowMovesMenuWindows(Entity *entity, EntityInfo *entInfo, bool8 redColorForChargingMoves, WindowTemplates *windows, WindowHeader *header, u8 *arg5, s32 arg6, s32 arg7)

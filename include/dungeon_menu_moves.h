@@ -7,6 +7,7 @@
 
 void ShowMovesFromTeamMenu(ActionContainer *a0);
 bool8 ShowDungeonMovesMenu(Entity * entity, bool8 addLinkOptions, bool8 addUseMove, s32 a3, s32 a4);
+s32 ShowMoveShortcutMenu(Entity *leader, bool8 startOnLastPick);
 void ActionShowMoveInfo(ActionContainer *a0);
 void ShowStatusDescriptionMenu(const StatusText *status, TouchScreenMenuInput *menuSub);
 void ActionSetOrUnsetMove(ActionContainer *a0, bool8 flagToSet);

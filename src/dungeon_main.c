@@ -64,6 +64,9 @@
 #include "status_checks.h"
 #include "adventure_info.h"
 
+// How long L has to be held for the move shortcut window to open. Gives time to press L+A, L+B and L+R without it showing up.
+#define MOVE_SHORTCUT_HOLD_FRAMES 10
+
 static EWRAM_DATA bool8 sInDiagonalMode = 0;
 static EWRAM_DATA bool8 sInRotateMode = 0;
 // Frames counter for arrows in diagonal/rotate mode.
@@ -78,6 +81,7 @@ static bool8 sub_805E874(void);
 static bool8 sub_805EC2C(Entity *a0, s32 x, s32 y);
 static bool8 sub_805EC4C(Entity *a0, u8 a1);
 static bool8 sub_805EF60(Entity *a0, EntityInfo *a1);
+static bool8 TryUseMoveShortcut(Entity *leader);
 static void ShowMainMenu(bool8 fromBPress, bool8 a1);
 static void PrintOnMainMenu(bool8 printAll);
 
@@ -179,6 +183,9 @@ void DungeonHandlePlayerInput(void)
                 break;
             }
 
+            if (TryUseMoveShortcut(leader))
+                break;
+
             bPress = FALSE;
             rPress = FALSE;
 
@@ -200,6 +207,7 @@ void DungeonHandlePlayerInput(void)
                     bool32 canUseMove;
                     s32 i, j;
 
+                    SetHoldStateL(L_HOLD_COMBO);
                     for (i = 0; i < MAX_MON_MOVES; i++) {
                         if (MoveFlagExists(&leaderInfo->moves.moves[i]) && MoveFlagSet(&leaderInfo->moves.moves[i])) {
                             break;
@@ -301,6 +309,7 @@ void DungeonHandlePlayerInput(void)
 
             if (gRealInputs.held & L_BUTTON) {
                 if (gRealInputs.pressed & B_BUTTON) {
+                    SetHoldStateL(L_HOLD_COMBO);
                     DisplayMessageLog();
                     ResetRepeatTimers();
                     ResetUnusedInputStruct();
@@ -333,6 +342,7 @@ void DungeonHandlePlayerInput(void)
             }
 
             if ((gRealInputs.held & L_BUTTON) == L_BUTTON && (gRealInputs.pressed & R_BUTTON) == R_BUTTON) {
+                SetHoldStateL(L_HOLD_COMBO);
                 tryItemThrow = TRUE;
             }
             if (triggers[0]) {
@@ -1100,6 +1110,52 @@ enum
     MAIN_MENU_OTHERS,
     MAIN_MENU_GROUND,
 };
+
+// Lets the player choose any of the leader's moves by holding L.
+// Returns TRUE if the leader's action was set.
+static bool8 TryUseMoveShortcut(Entity *leader)
+{
+    s32 i, moveId;
+    EntityInfo *leaderInfo = GetEntInfo(leader);
+
+    if (gRealInputs.held != L_BUTTON
+        || GetHoldStateL() == L_HOLD_COMBO
+        || GetHoldTimerL() < MOVE_SHORTCUT_HOLD_FRAMES)
+    {
+        return FALSE;
+    }
+
+    if (gDungeon->unk181e8.unk1821A != 0) {
+        sub_804AA60();
+    }
+    sInRotateMode = FALSE;
+
+    moveId = ShowMoveShortcutMenu(leader, GetHoldStateL() == L_HOLD_MOVE_SHORTCUT);
+    if (moveId < 0)
+        return FALSE;
+
+    SetHoldStateL(L_HOLD_MOVE_SHORTCUT);
+    if (ShouldMonsterRunAwayAndShowEffect(leader, TRUE)) {
+        LogMessageByIdWithPopupCheckUser_Async(leader, gUnknown_80FD4B0);
+        SetLeaderActionFields(ACTION_PASS_TURN);
+        gDungeon->unk644.unk2F = 1;
+        return TRUE;
+    }
+
+    for (i = 0; i < MAX_MON_MOVES; i++) {
+        if (MoveFlagExists(&leaderInfo->moves.moves[i]) && leaderInfo->moves.moves[i].PP != 0)
+            break;
+    }
+    if (i == MAX_MON_MOVES) {
+        SetMonsterActionFields(&leaderInfo->action, ACTION_STRUGGLE);
+    }
+    else {
+        SetMonsterActionFields(&leaderInfo->action, ACTION_USE_MOVE_PLAYER);
+        leaderInfo->action.actionParameters[0].actionUseIndex = GetTeamMemberEntityIndex(leader);
+        leaderInfo->action.actionParameters[1].actionUseIndex = moveId;
+    }
+    return TRUE;
+}
 
 static void ShowMainMenu(bool8 fromBPress, bool8 a1)
 {

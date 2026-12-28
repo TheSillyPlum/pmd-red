@@ -17,9 +17,17 @@ typedef struct InputTimers
 {
     /* 0x0 */ s16 holdTimerB;
     /* 0x2 */ s16 holdTimerR;
-    /* 0x4 */ u16 unk4;
-    /* 0x6 */ u16 unk6;
+    /* 0x4 */ s16 holdTimerL;
+    /* 0x6 */ u16 holdStateL; // See L_HOLD_ constants
 } InputTimers;
+
+// What the current hold of the L button has been used for. Goes back to L_HOLD_FRESH once L is released.
+enum
+{
+    L_HOLD_FRESH,
+    L_HOLD_MOVE_SHORTCUT, // Used a move from the move shortcut window
+    L_HOLD_COMBO, // Used for L+A, L+B or L+R
+};
 
 // size: 0x2C
 typedef struct UnusedInputStruct
@@ -55,6 +63,9 @@ void ResetRepeatTimers(void);
 void ResetUnusedInputStruct(void);
 void UnpressButtons(void);
 void UpdateInput(void);
+s32 GetHoldTimerL(void);
+s32 GetHoldStateL(void);
+void SetHoldStateL(s32 state);
 
 bool8 sub_80048BC(void);
 bool8 sub_80048C8(void);

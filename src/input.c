@@ -49,6 +49,8 @@ void InitInput(void)
 
     sInputTimers.holdTimerB = 0;
     sInputTimers.holdTimerR = 0;
+    sInputTimers.holdTimerL = 0;
+    sInputTimers.holdStateL = L_HOLD_FRESH;
 }
 
 // arm9.bin::02007200
@@ -211,10 +213,34 @@ void UpdateInput(void)
     else
         sInputTimers.holdTimerR = 0;
 
+    if (sCurrentInputs.held & L_BUTTON) {
+        if (sInputTimers.holdTimerL < 100)
+            sInputTimers.holdTimerL++;
+    }
+    else {
+        sInputTimers.holdTimerL = 0;
+        sInputTimers.holdStateL = L_HOLD_FRESH;
+    }
+
     sBufferedInputs.held |= sCurrentInputs.held;
     sBufferedInputs.pressed |= sCurrentInputs.pressed;
     sBufferedInputs.repeated |= sCurrentInputs.repeated;
     sBufferedInputs.shortPress |= sCurrentInputs.shortPress;
 
     sUnusedScrambledInputJunk[0] *= sCurrentInputs.held | JUNK_UPDATE;
+}
+
+s32 GetHoldTimerL(void)
+{
+    return sInputTimers.holdTimerL;
+}
+
+s32 GetHoldStateL(void)
+{
+    return sInputTimers.holdStateL;
+}
+
+void SetHoldStateL(s32 state)
+{
+    sInputTimers.holdStateL = state;
 }
